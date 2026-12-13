@@ -8,16 +8,19 @@ struct Picture {
 };
 
 // Required function names (students choose parameters)
-/*
 
-Must implement the following functions. Use your own judgement for deciding arguments and or return type
 
-stretch
+// Must implement the following functions. Use your own judgement for deciding arguments and or return type 
+
+void grey(Picture& image);
+void red(Picture& image);
+void tint(Picture& image, int r, int g, int b);
+void mirror(Picture& image, int direction);
+void border(Picture& image, int thickness, int r, int g, int b);
+void frame(Picture& image, int design);
+/*stretch
 scale
 crop
-border
-frame
-mirror
 text
 shape
 rectangle
@@ -26,9 +29,7 @@ triangle
 arc
 line
 read_number
-tint
-grey
-red
-
 */
+
+
 #endif // PICTURE_H
