@@ -1,3 +1,5 @@
+//Leena - BSCS26022
+
 # CS26B Paint Project
 
 **Name:**

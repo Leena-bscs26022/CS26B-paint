@@ -1,3 +1,5 @@
+//Leena - BSCS26022
+
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
@@ -12,8 +14,26 @@ int main() {
     }
 
     cout << "BMP loaded successfully!" << endl;
+    cout << endl;
+    cout << "-------------------------" << endl;
+    cout << "MY PAINT APPLICATION" << endl;
+    cout << "-------------------------" << endl;
+    cout << endl;
+    cout << "IMAGE EDITING OPTIONS" << endl;
+    cout << endl;
+    cout << "G - Grey" << endl;
+    cout << "R - Red Effect" << endl;
+    cout << "T - Tint" << endl;
+    cout << "M - Mirror" << endl;
+    cout << "B - Add Border" << endl;
+    cout << "F - Add Frame" << endl;
+    cout << "S - Stretch Image" << endl;
+    cout << endl;
+    cout << "Q - Quit Application" << endl;
+    cout << endl;
 
-    cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
+
+
 
     int choice;
     while (display(image, 60)) {

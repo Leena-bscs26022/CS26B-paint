@@ -1,3 +1,5 @@
+//Leena - BSCS26022
+
 #include "picture.h"
 #include <iostream>
 #include <fstream>

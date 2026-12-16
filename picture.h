@@ -1,3 +1,5 @@
+//Leena - BSCS26022
+
 #ifndef PICTURE_H
 #define PICTURE_H
 
