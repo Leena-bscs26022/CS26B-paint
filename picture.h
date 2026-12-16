@@ -18,7 +18,9 @@ void tint(Picture& image, int r, int g, int b);
 void mirror(Picture& image, int direction);
 void border(Picture& image, int thickness, int r, int g, int b);
 void frame(Picture& image, int design);
-/*stretch
+void stretch(Picture& image, int newW, int newH);
+bool load_bmp(Picture& image, const char filename[]);
+/*
 scale
 crop
 text
