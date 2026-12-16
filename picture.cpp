@@ -293,7 +293,7 @@ bool load_bmp(Picture& image, const char filename[]) {
 
 	int bits = header[28] + (header[29] << 8);
 
-	if (width <= 0 || width >= 1000 || height <= 0 || height >= 1000 || bits != 24) {
+	if (width <= 0 || width > 1000 || height <= 0 || height > 1000 || bits != 24) {
 		return false;
 	}
 
@@ -309,6 +309,10 @@ bool load_bmp(Picture& image, const char filename[]) {
 
 			inFile.read((char*)bgr, 3);
 
+			if (!inFile) {
+				return false;
+			}
+
 			image.pic[y][x][0] = bgr[2];
 			image.pic[y][x][1] = bgr[1];
 			image.pic[y][x][2] = bgr[0];
@@ -317,6 +321,9 @@ bool load_bmp(Picture& image, const char filename[]) {
 		}
 
 		inFile.ignore(padding);
+		if (!inFile) {
+			return false;
+		}
 		y = y - 1;
 	}
 
@@ -327,9 +334,14 @@ bool load_bmp(Picture& image, const char filename[]) {
 
 }
 
+
 void scale(Picture& image, int newW) {
 
 	if (newW <= 0 || newW > 1000) {
+		return;
+	}
+
+	if (image.H <= 0 || image.H > 1000 || image.W <= 0 || image.W > 1000) {
 		return;
 	}
 
@@ -338,47 +350,65 @@ void scale(Picture& image, int newW) {
 		return;
 	}
 
-	unsigned char temp[1000][1000][3];
+	int size = image.W * image.H * 3;
 
+	unsigned char* temp = new unsigned char[size];
+
+	int i = 0;
 	int y = 0;
-	while (y < image.H) {
 
+	while (y < image.H) {
 		int x = 0;
 		while (x < image.W) {
-
-			temp[y][x][0] = image.pic[y][x][0];
-			temp[y][x][1] = image.pic[y][x][1];
-			temp[y][x][2] = image.pic[y][x][2];
-
+			int c = 0;
+			while (c < 3) {
+				temp[i] = image.pic[y][x][c];
+				i = i + 1;
+				c = c + 1;
+			}
 			x = x + 1;
 		}
 		y = y + 1;
 	}
-	int oldX;
-	int oldY;
 
-	int i = 0;
-	while (i < newH) {
+	y = 0;
 
-		int j = 0;
-		while (j < newW) {
+	while (y < newH) {
 
-			image.pic[i][j][0] = temp[oldY][oldX][0];
-			image.pic[i][j][1] = temp[oldY][oldX][1];
-			image.pic[i][j][2] = temp[oldY][oldX][2];
+		int x = 0;
+		while (x < newW) {
 
-			j = j + 1;
+			int oldY = y * image.H / newH;
+			int oldX = x * image.W / newW;
+
+			int c = 0;
+			while (c < 3) {
+				int index = (oldY * image.W + oldX) * 3 + c;
+				image.pic[y][x][c] = temp[index];
+				c = c + 1;
+			}
+
+			x = x + 1;
 		}
-		i = i + 1;
+
+		y = y + 1;
+
 	}
 
 	image.W = newW;
 	image.H = newH;
+
+	delete[] temp;
 }
+
 
 void crop(Picture& image, int x, int y, int newW, int newH) {
 
 	if (x < 0 || y < 0 || newW <= 0 || newH <= 0) {
+		return;
+	}
+
+	if (image.W <= 0 || image.H <= 0) {
 		return;
 	}
 
@@ -391,9 +421,9 @@ void crop(Picture& image, int x, int y, int newW, int newH) {
 
 		int j = 0;
 		while (j < newW) {
-			image.pic[i][j][0] = image.pic[y + i][x + 1][0];
-			image.pic[i][j][1] = image.pic[y + i][x + 1][1];
-			image.pic[i][j][2] = image.pic[y + i][x + 1][2];
+			image.pic[i][j][0] = image.pic[y + i][x + j][0];
+			image.pic[i][j][1] = image.pic[y + i][x + j][1];
+			image.pic[i][j][2] = image.pic[y + i][x + j][2];
 
 			j = j + 1;
 		}
@@ -403,5 +433,69 @@ void crop(Picture& image, int x, int y, int newW, int newH) {
 	image.H = newH;
 }
 
+void text(Picture& image, int x, int y, char message[]) {
+	
+	char letters[26][7][6] = {
+		{"01110","10001","10001","11111","10001","10001","10001"}, // A
+		{"11110","10001","10001","11110","10001","10001","11110"}, // B
+		{"01111","10000","10000","10000","10000","10000","01111"}, // C
+		{"11110","10001","10001","10001","10001","10001","11110"}, // D
+		{"11111","10000","10000","11110","10000","10000","11111"}, // E
+		{"11111","10000","10000","11110","10000","10000","10000"}, // F
+		{"01111","10000","10000","10111","10001","10001","01111"}, // G
+		{"10001","10001","10001","11111","10001","10001","10001"}, // H
+		{"11111","00100","00100","00100","00100","00100","11111"}, // I
+		{"00111","00010","00010","00010","10010","10010","01100"}, // J
+		{"10001","10010","10100","11000","10100","10010","10001"}, // K
+		{"10000","10000","10000","10000","10000","10000","11111"}, // L
+		{"10001","11011","10101","10101","10001","10001","10001"}, // M
+		{"10001","11001","10101","10011","10001","10001","10001"}, // N
+		{"01110","10001","10001","10001","10001","10001","01110"}, // O
+		{"11110","10001","10001","11110","10000","10000","10000"}, // P
+		{"01110","10001","10001","10001","10101","10010","01101"}, // Q
+		{"11110","10001","10001","11110","10100","10010","10001"}, // R
+		{"01111","10000","10000","01110","00001","00001","11110"}, // S
+		{"11111","00100","00100","00100","00100","00100","00100"}, // T
+		{"10001","10001","10001","10001","10001","10001","01110"}, // U
+		{"10001","10001","10001","10001","10001","01010","00100"}, // V
+		{"10001","10001","10001","10101","10101","11011","10001"}, // W
+		{"10001","10001","01010","00100","01010","10001","10001"}, // X
+		{"10001","10001","01010","00100","00100","00100","00100"}, // Y
+		{"11111","00001","00010","00100","01000","10000","11111"}  // Z
+	};
 
+	int i = 0;
+	while (message[i] != '\0') {
+		char ch = message[i];
+		if (ch >= 'a' && ch <= 'z') {
+			ch = ch - 32;
+		}
+
+		if (ch >= 'A' && ch <= 'Z') {
+			int index = ch - 'A';
+
+			int row = 0;
+
+			while (row < 7) {
+				int col = 0;
+
+				while (col < 5) {
+					if (letters[index][row][col] == '1') {
+						int px = x + i * 6 + col;
+						int py = y + row;
+
+						if (px >= 0 && px < image.W && py >= 0 && py < image.H) {
+							image.pic[py][px][0] = 0;
+							image.pic[py][px][1] = 0;
+							image.pic[py][px][2] = 0;
+						}
+					}
+					col = col + 1;
+				}
+				row = row + 1;
+			}
+		}
+		i = i + 1;
+	}
+}
 

@@ -28,6 +28,9 @@ int main() {
     cout << "B - Add Border" << endl;
     cout << "F - Add Frame" << endl;
     cout << "S - Stretch Image" << endl;
+    cout << "K - Scale Image" << endl;
+    cout << "C - Crop Image" << endl;
+    cout << "X - Add Text" << endl;
     cout << endl;
     cout << "Q - Quit Application" << endl;
     cout << endl;
@@ -131,7 +134,7 @@ int main() {
             cout << "Enter new starting x: ";
             cin >> x;
 
-            cout << "Enter new starting : ";
+            cout << "Enter new starting y: ";
             cin >> y;
 
             cout << "Enter new width: ";
@@ -143,6 +146,22 @@ int main() {
             crop(image, x, y, newW, newH);
         }
         
+        if (is_key_pressed('X')) {
+            char msg[100];
+            int x, y;
+
+            cout << "Enter text: ";
+            cin >> msg;
+
+            cout << "Enter new starting x: ";
+            cin >> x;
+
+            cout << "Enter new starting : ";
+            cin >> y;
+
+            text(image, x, y, msg);
+        }
+
 
 
 
