@@ -22,9 +22,10 @@ void border(Picture& image, int thickness, int r, int g, int b);
 void frame(Picture& image, int design);
 void stretch(Picture& image, int newW, int newH);
 bool load_bmp(Picture& image, const char filename[]);
+void scale(Picture& image, int newW);
+void crop(Picture& image, int x, int y, int newW, int newH);
+
 /*
-scale
-crop
 text
 shape
 rectangle

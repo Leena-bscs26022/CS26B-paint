@@ -326,3 +326,82 @@ bool load_bmp(Picture& image, const char filename[]) {
 	return true;
 
 }
+
+void scale(Picture& image, int newW) {
+
+	if (newW <= 0 || newW > 1000) {
+		return;
+	}
+
+	int newH = (image.H * newW) / image.W;
+	if (newH <= 0 || newH > 1000) {
+		return;
+	}
+
+	unsigned char temp[1000][1000][3];
+
+	int y = 0;
+	while (y < image.H) {
+
+		int x = 0;
+		while (x < image.W) {
+
+			temp[y][x][0] = image.pic[y][x][0];
+			temp[y][x][1] = image.pic[y][x][1];
+			temp[y][x][2] = image.pic[y][x][2];
+
+			x = x + 1;
+		}
+		y = y + 1;
+	}
+	int oldX;
+	int oldY;
+
+	int i = 0;
+	while (i < newH) {
+
+		int j = 0;
+		while (j < newW) {
+
+			image.pic[i][j][0] = temp[oldY][oldX][0];
+			image.pic[i][j][1] = temp[oldY][oldX][1];
+			image.pic[i][j][2] = temp[oldY][oldX][2];
+
+			j = j + 1;
+		}
+		i = i + 1;
+	}
+
+	image.W = newW;
+	image.H = newH;
+}
+
+void crop(Picture& image, int x, int y, int newW, int newH) {
+
+	if (x < 0 || y < 0 || newW <= 0 || newH <= 0) {
+		return;
+	}
+
+	if (x + newW > image.W || y + newH > image.H) {
+		return;
+	}
+
+	int i = 0;
+	while (i < newH) {
+
+		int j = 0;
+		while (j < newW) {
+			image.pic[i][j][0] = image.pic[y + i][x + 1][0];
+			image.pic[i][j][1] = image.pic[y + i][x + 1][1];
+			image.pic[i][j][2] = image.pic[y + i][x + 1][2];
+
+			j = j + 1;
+		}
+		i = i + 1;
+	}
+	image.W = newW;
+	image.H = newH;
+}
+
+
+

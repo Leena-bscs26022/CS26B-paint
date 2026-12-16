@@ -115,6 +115,35 @@ int main() {
             stretch(image, newW, newH);
         }
 
+        if (is_key_pressed('K')) {
+            int newW;
+
+            cout << "Enter new width: ";
+            cin >> newW;
+
+            scale(image, newW);
+        }
+
+        if (is_key_pressed('C')) {
+            int newW, newH;
+            int x, y;
+
+            cout << "Enter new starting x: ";
+            cin >> x;
+
+            cout << "Enter new starting : ";
+            cin >> y;
+
+            cout << "Enter new width: ";
+            cin >> newW;
+
+            cout << "Enter new height: ";
+            cin >> newH;
+
+            crop(image, x, y, newW, newH);
+        }
+        
+
 
 
 
