@@ -48,224 +48,224 @@ while (y < image.H) {
 
 void tint(Picture& image, int r, int g, int b) {
 
-if (r < 0 || r>255 || g < 0 || g>255 || b < 0 || b>255) {
-	return;
-}
-
-int y = 0;
-while (y < image.H) {
-
-	int x = 0;
-	while (x < image.W) {
-
-		image.pic[y][x][0] = (image.pic[y][x][0] + r) / 2;
-		image.pic[y][x][1] = (image.pic[y][x][1] + g) / 2;
-		image.pic[y][x][2] = (image.pic[y][x][2] + b) / 2;
-
-		x = x + 1;
+	if (r < 0 || r>255 || g < 0 || g>255 || b < 0 || b>255) {
+		return;
 	}
-	y = y + 1;
-}
+
+	int y = 0;
+	while (y < image.H) {
+
+		int x = 0;
+		while (x < image.W) {
+
+			image.pic[y][x][0] = (image.pic[y][x][0] + r) / 2;
+			image.pic[y][x][1] = (image.pic[y][x][1] + g) / 2;
+			image.pic[y][x][2] = (image.pic[y][x][2] + b) / 2;
+
+			x = x + 1;
+		}
+		y = y + 1;
+	}
 }
 
 void mirror(Picture& image, int direction) {
 
-if (direction != 1 && direction != 2) {
-	return;
-}
-
-if (direction == 1) {
-	int y = 0;
-	while (y < image.H) {
-
-		int x = 0;
-		while (x < image.W/2) {
-
-			int c = 0;
-			while (c < 3) {
-				int temp = image.pic[y][x][c];
-				image.pic[y][x][c] = image.pic[y][image.W - 1 - x][c];
-				image.pic[y][image.W - 1 - x][c] = temp;
-
-				c = c + 1;
-
-			}
-
-			x = x + 1;
-		}
-		y = y + 1;
+	if (direction != 1 && direction != 2) {
+		return;
 	}
-}
 
-else if (direction == 2) {
-	int y = 0;
-	while (y < image.H / 2) {
+	if (direction == 1) {
+		int y = 0;
+		while (y < image.H) {
 
-		int x = 0;
-		while (x < image.W) {
+			int x = 0;
+			while (x < image.W/2) {
 
-			int c = 0;
-			while (c < 3) {
-				int temp = image.pic[y][x][c];
-				image.pic[y][x][c] = image.pic[image.H - 1 - y][x][c];
-				image.pic[image.H - 1 - y][x][c] = temp;
+				int c = 0;
+				while (c < 3) {
+					int temp = image.pic[y][x][c];
+					image.pic[y][x][c] = image.pic[y][image.W - 1 - x][c];
+					image.pic[y][image.W - 1 - x][c] = temp;
 
-				c = c + 1;
+					c = c + 1;
 
+				}
+
+				x = x + 1;
 			}
-
-			x = x + 1;
+			y = y + 1;
 		}
-		y = y + 1;
 	}
-}
+
+	else if (direction == 2) {
+		int y = 0;
+		while (y < image.H / 2) {
+
+			int x = 0;
+			while (x < image.W) {
+
+				int c = 0;
+				while (c < 3) {
+					int temp = image.pic[y][x][c];
+					image.pic[y][x][c] = image.pic[image.H - 1 - y][x][c];
+					image.pic[image.H - 1 - y][x][c] = temp;
+
+					c = c + 1;
+
+				}
+
+				x = x + 1;
+			}
+			y = y + 1;
+		}
+	}
 }
 
 void border(Picture& image, int thickness, int r, int g, int b) {
 
-if (thickness <= 0 || thickness > image.H / 2 || thickness > image.W / 2) {
-	return;
-}
-
-if (r < 0 || r>255 || g < 0 || g>255 || b < 0 || b>255) {
-	return;
-}
-
-int y = 0;
-while (y < image.H) {
-
-	int x = 0;
-	while (x < image.W) {
-
-		if (y < thickness || y >= image.H - thickness || x < thickness || x >= image.W - thickness) {
-			image.pic[y][x][0] = r;
-			image.pic[y][x][1] = g;
-			image.pic[y][x][2] = b;
-		}
-		x = x + 1;
+	if (thickness <= 0 || thickness > image.H / 2 || thickness > image.W / 2) {
+		return;
 	}
-	y = y + 1;
-}	
+
+	if (r < 0 || r>255 || g < 0 || g>255 || b < 0 || b>255) {
+		return;
+	}
+
+	int y = 0;
+	while (y < image.H) {
+
+		int x = 0;
+		while (x < image.W) {
+
+			if (y < thickness || y >= image.H - thickness || x < thickness || x >= image.W - thickness) {
+				image.pic[y][x][0] = r;
+				image.pic[y][x][1] = g;
+				image.pic[y][x][2] = b;
+			}
+			x = x + 1;
+		}
+		y = y + 1;
+	}	
 }
 
 void frame(Picture& image, int design) {
 
-if (design != 1 && design != 2) {
-	return;
-}
-
-if (image.W <= 24 || image.H <= 24) {
-	return;
-}
-
-if (design == 1) {
-	int y = 0;
-	while (y < image.H) {
-
-		int x = 0;
-		while (x < image.W) {
-
-			if (y < 8 || y >= image.H - 8 || x < 8 || x >= image.W - 8) {
-				image.pic[y][x][0] = 40;
-				image.pic[y][x][1] = 40;
-				image.pic[y][x][2] = 40;
-			}
-
-			else if (y < 12 || y >= image.H - 12 || x < 12 || x >= image.W - 12) {
-				image.pic[y][x][0] = 230;
-				image.pic[y][x][1] = 220;
-				image.pic[y][x][2] = 200;
-			}
-			x = x + 1;
-		}
-		y = y + 1;
+	if (design != 1 && design != 2) {
+		return;
 	}
-}
 
-else if (design == 2) {
-	int y = 0;
-	while (y < image.H) {
-
-		int x = 0;
-		while (x < image.W) {
-
-			if (y < 8 || y >= image.H - 8 || x < 8 || x >= image.W - 8) {
-				image.pic[y][x][0] = 75;
-				image.pic[y][x][1] = 45;
-				image.pic[y][x][2] = 25;
-			}
-
-			else if (y < 12 || y >= image.H - 12 || x < 12 || x >= image.W - 12) {
-				image.pic[y][x][0] = 210;
-				image.pic[y][x][1] = 170;
-				image.pic[y][x][2] = 90;
-			}
-			x = x + 1;
-		}
-		y = y + 1;
+	if (image.W <= 24 || image.H <= 24) {
+		return;
 	}
-}
+
+	if (design == 1) {
+		int y = 0;
+		while (y < image.H) {
+
+			int x = 0;
+			while (x < image.W) {
+
+				if (y < 8 || y >= image.H - 8 || x < 8 || x >= image.W - 8) {
+					image.pic[y][x][0] = 40;
+					image.pic[y][x][1] = 40;
+					image.pic[y][x][2] = 40;
+				}
+
+				else if (y < 12 || y >= image.H - 12 || x < 12 || x >= image.W - 12) {
+					image.pic[y][x][0] = 230;
+					image.pic[y][x][1] = 220;
+					image.pic[y][x][2] = 200;
+				}
+				x = x + 1;
+			}
+			y = y + 1;
+		}
+	}
+
+	else if (design == 2) {
+		int y = 0;
+		while (y < image.H) {
+
+			int x = 0;
+			while (x < image.W) {
+
+				if (y < 8 || y >= image.H - 8 || x < 8 || x >= image.W - 8) {
+					image.pic[y][x][0] = 75;
+					image.pic[y][x][1] = 45;
+					image.pic[y][x][2] = 25;
+				}
+
+				else if (y < 12 || y >= image.H - 12 || x < 12 || x >= image.W - 12) {
+					image.pic[y][x][0] = 210;
+					image.pic[y][x][1] = 170;
+					image.pic[y][x][2] = 90;
+				}
+				x = x + 1;
+			}
+			y = y + 1;
+		}
+	}
 }
 
 
 void stretch(Picture& image, int newW, int newH) {
-if (newH <= 0 || newH > 1000 || newW <= 0 || newW > 1000) {
-	return;
-}
-
-if (image.H <= 0 || image.H > 1000 || image.W <= 0 || image.W > 1000) {
-	return;
-}
-
-int size = image.W * image.H * 3;
-
-unsigned char* temp = new unsigned char[size];
-
-int i = 0;
-int y = 0;
-
-while (y < image.H) {
-	int x = 0;
-	while (x < image.W) {
-		int c = 0;
-		while (c < 3) {
-			temp[i] = image.pic[y][x][c];
-			i = i + 1;
-			c = c + 1;
-		}
-		x = x + 1;
+	if (newH <= 0 || newH > 1000 || newW <= 0 || newW > 1000) {
+		return;
 	}
-	y = y + 1;
-}
+
+	if (image.H <= 0 || image.H > 1000 || image.W <= 0 || image.W > 1000) {
+		return;
+	}
+
+	int size = image.W * image.H * 3;
+
+	unsigned char* temp = new unsigned char[size];
+
+	int i = 0;
+	int y = 0;
+
+	while (y < image.H) {
+		int x = 0;
+		while (x < image.W) {
+			int c = 0;
+			while (c < 3) {
+				temp[i] = image.pic[y][x][c];
+				i = i + 1;
+				c = c + 1;
+			}
+			x = x + 1;
+		}
+		y = y + 1;
+	}
 		
-y = 0;
+	y = 0;
 
-while (y < newH) {
+	while (y < newH) {
 
-	int x = 0;
-	while (x < newW) {
+		int x = 0;
+		while (x < newW) {
 
-		int oldY = y * image.H / newH;
-		int oldX = x * image.W / newW;
+			int oldY = y * image.H / newH;
+			int oldX = x * image.W / newW;
 
-		int c = 0;
-		while (c < 3) {
-			int index = (oldY * image.W + oldX) * 3 + c;
-			image.pic[y][x][c] = temp[index];
-			c = c + 1;
+			int c = 0;
+			while (c < 3) {
+				int index = (oldY * image.W + oldX) * 3 + c;
+				image.pic[y][x][c] = temp[index];
+				c = c + 1;
+			}
+
+			x = x + 1;
 		}
 
-		x = x + 1;
+		y = y + 1;
+
 	}
 
-	y = y + 1;
+	image.W = newW;
+	image.H = newH;
 
-}
-
-image.W = newW;
-image.H = newH;
-
-delete[] temp;
+	delete[] temp;
 
 }
 
