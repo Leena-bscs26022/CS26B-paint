@@ -25,15 +25,12 @@ bool load_bmp(Picture& image, const char filename[]);
 void scale(Picture& image, int newW);
 void crop(Picture& image, int x, int y, int newW, int newH);
 void text(Picture& image, int x, int y, char message[]);
-/*
-shape
-rectangle
-circle
-triangle
-arc
-line
-read_number
-*/
-
+void line(Picture& image, int x1, int y1, int x2, int y2, int r, int g, int b);
+void rectangle(Picture& image, int x1, int y1, int x2, int y2, int r, int g, int b);
+void circle(Picture& image, int x, int y, int radius, int r, int g, int b);
+void triangle(Picture& image, int x1, int y1, int x2, int y2, int x3, int y3, int r, int g, int b);
+void arc(Picture& image, int x, int y, int radius, int startAngle, int endAngle, int r, int g, int b);
+void shape(Picture& image, int type, int x1, int y1, int x2, int y2, int r, int g, int b);
+int read_number(const char prompt[]);
 
 #endif // PICTURE_H

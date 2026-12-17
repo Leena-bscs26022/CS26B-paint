@@ -3,6 +3,8 @@
 #include "picture.h"
 #include <iostream>
 #include <fstream>
+#include <cmath>
+#include <cstdlib>
 using namespace std;
 
 void grey(Picture& image) {
@@ -416,21 +418,47 @@ void crop(Picture& image, int x, int y, int newW, int newH) {
 		return;
 	}
 
+	int size = newW * newH * 3;
+	unsigned char* temp = new unsigned char[size];
+
 	int i = 0;
 	while (i < newH) {
 
 		int j = 0;
 		while (j < newW) {
-			image.pic[i][j][0] = image.pic[y + i][x + j][0];
-			image.pic[i][j][1] = image.pic[y + i][x + j][1];
-			image.pic[i][j][2] = image.pic[y + i][x + j][2];
 
+			int c = 0;
+			while (c < 3) {
+				int index = (i * newW + j) * 3 + c;
+				temp[index] = image.pic[y + i][x + j][c];
+				c = c + 1;
+			}
 			j = j + 1;
 		}
 		i = i + 1;
 	}
+
+	i = 0;
+	while (i < newH) {
+
+		int j = 0;
+		while (j < newW) {
+
+			int c = 0;
+			while (c < 3) {
+				int index = (i * newW + j) * 3 + c;
+				image.pic[i][j][c] = temp[index];
+				c = c + 1;
+			}
+			j = j + 1;
+		}
+		i = i + 1;
+	}
+
 	image.W = newW;
 	image.H = newH;
+
+	delete[] temp;
 }
 
 void text(Picture& image, int x, int y, char message[]) {
@@ -499,3 +527,143 @@ void text(Picture& image, int x, int y, char message[]) {
 	}
 }
 
+void line(Picture& image, int x1, int y1, int x2, int y2, int r, int g, int b) {
+
+	int dx = x2 - x1;
+	int dy = y2 - y1;
+
+	int steps = abs(dx);
+
+	if (abs(dy) > steps) {
+		steps = abs(dy);
+	}
+
+	if (steps == 0) {
+		if (x1 >= 0 && x1 < image.W && y1 >=0 && y1 < image.H) {
+			image.pic[y1][x1][0] = r;
+			image.pic[y1][x1][1] = g;
+			image.pic[y1][x1][2] = b;
+		}
+		return;
+	}
+
+	int i = 0;
+
+	while (i <= steps) {
+		int x = x1 + dx * i / steps;
+		int y = y1 + dy * i / steps;
+
+		if (x >= 0 && x < image.W && y >= 0 && y < image.H) {
+			image.pic[y][x][0] = r;
+			image.pic[y][x][1] = g;
+			image.pic[y][x][2] = b;
+		}
+
+		i = i + 1;
+	}
+}
+
+
+void rectangle(Picture& image, int x1, int y1, int x2, int y2, int r, int g, int b) {
+	line(image, x1, y1, x2, y1, r, g, b);
+	line(image, x1, y2, x2, y2, r, g, b);
+	line(image, x1, y1, x1, y2, r, g, b);
+	line(image, x2, y1, x2, y2, r, g, b);
+}
+
+
+void circle(Picture& image, int x, int y, int radius, int r, int g, int b) {
+	if (radius <= 0) {
+		return;
+	}
+
+	int px = radius;
+	int py = 0;
+	int error = 1 - radius;
+
+	while (px >= py) {
+		line(image, x - px, y + py, x + px, y + py, r, g, b);
+		line(image, x - px, y - py, x + px, y - py, r, g, b);
+		line(image, x - py, y + px, x + py, y + px, r, g, b);
+		line(image, x - py, y - px, x + py, y - px, r, g, b);
+
+		py = py + 1;
+
+		if (error < 0) {
+			error = error + 2 * py + 1;
+		}
+		else {
+			px = px - 1;
+			error = error + 2 * (py - px) + 1;
+		}
+	}
+}
+
+
+void triangle(Picture& image, int x1, int y1, int x2, int y2, int x3, int y3, int r, int g, int b) {
+	line(image, x1, y1, x2, y2, r, g, b);
+	line(image, x2, y2, x3, y3, r, g, b);
+	line(image, x3, y3, x1, y1, r, g, b);
+}
+
+void arc(Picture& image, int x, int y, int radius, int startAngle, int endAngle, int r, int g, int b) {
+
+	if (radius <= 0 || startAngle > endAngle) {
+		return;
+	}
+
+	const double pi = 3.141593;
+
+	int angle = startAngle;
+
+	while (angle <= endAngle) {
+		double rad = angle * pi / 180.0;
+
+		int px = x + radius * cos(rad);
+		int py = y + radius * sin(rad);
+
+		if (px >= 0 && px < image.W && py >= 0 && py < image.H) {
+			image.pic[py][px][0] = r;
+			image.pic[py][px][1] = g;
+			image.pic[py][px][2] = b;
+		}
+
+		angle = angle + 1;
+	}
+}
+
+void shape(Picture& image, int type, int x1, int y1, int x2, int y2, int r, int g, int b) {
+
+	if (type == 1) {
+		rectangle(image, x1, y1, x2, y2, r, g, b);
+	}
+	else if (type == 2) {
+		int dx = x2 - x1;
+		int dy = y2 - y1;
+		int radius = (int)sqrt(dx * dx + dy * dy);
+
+		circle(image, x1, y1, radius, r, g, b);
+	}
+	else if (type == 3) {
+		triangle(image, x1, y1, x2, y2, x1, y2, r, g, b);
+	}
+	else if (type == 4) {
+		line(image, x1, y1, x2, y2, r, g, b);
+	}
+	else if (type == 5) {
+		int dx = x2 - x1;
+		int dy = y2 - y1;
+		int radius = (int)sqrt(dx * dx + dy * dy);
+
+		arc(image, x1, y1, radius, 0, 180, r, g, b);
+	}
+}
+
+int read_number(const char prompt[]) {
+	int number;
+
+	cout << prompt;
+	cin >> number;
+	return number;
+
+}
