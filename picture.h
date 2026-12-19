@@ -34,3 +34,13 @@ void shape(Picture& image, int type, int x1, int y1, int x2, int y2, int r, int 
 int read_number(const char prompt[]);
 
 #endif // PICTURE_H
+
+
+
+/*
+Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
+g++ paint.cpp picture.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
+
+cd ~/Downloads/CS26B-paint
+./paint_app.exe
+*/
