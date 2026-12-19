@@ -159,6 +159,34 @@ void refreshTexture() {
     textureReady = true;
 }
 
+void createBlankCanvas() {
+
+    image.W = 800;
+    image.H = 600;
+
+    int y = 0;
+
+    while (y < image.H) {
+
+        int x = 0;
+
+        while (x < image.W) {
+
+            image.pic[y][x][0] = 255;
+            image.pic[y][x][1] = 255;
+            image.pic[y][x][2] = 255;
+
+            x = x + 1;
+        }
+
+        y = y + 1;
+    }
+
+    imageLoaded = true;
+
+    refreshTexture();
+}
+
 void loadImage() {
 
     if (load_bmp(image, "input.bmp")) {
@@ -201,12 +229,10 @@ void applyEffect(int id) {
     int d;
 
     if (id == 7) {
-
         grey(image);
     }
 
     else if (id == 8) {
-
         red(image);
     }
 
@@ -447,7 +473,6 @@ int main() {
 
     SetTargetFPS(60);
 
-
     if (FileExists("C:/Windows/Fonts/times.ttf")) {
 
         appFont = LoadFontEx(
@@ -460,7 +485,6 @@ int main() {
         customFont = true;
     }
     else {
-
         appFont = GetFontDefault();
     }
 
@@ -476,11 +500,10 @@ int main() {
         customBoldFont = true;
     }
     else {
-
         boldFont = appFont;
     }
 
-    loadImage();
+    createBlankCanvas();
 
     while (!WindowShouldClose()) {
 
@@ -489,7 +512,6 @@ int main() {
         int screenW = GetScreenWidth();
         int screenH = GetScreenHeight();
 
-   
         Color background;
         Color panel;
         Color buttonColor;
@@ -597,7 +619,6 @@ int main() {
 
             bool clickedUI = false;
 
-
             if (inside(loadButton, mouse)) {
 
                 loadImage();
@@ -605,14 +626,12 @@ int main() {
                 clickedUI = true;
             }
 
-
             else if (inside(themeButton, mouse)) {
 
                 darkMode = !darkMode;
 
                 clickedUI = true;
             }
-
 
             if (!clickedUI && showShapes) {
 
@@ -644,7 +663,6 @@ int main() {
                 }
             }
 
-
             if (!clickedUI) {
 
                 int i = 0;
@@ -669,7 +687,6 @@ int main() {
                     i = i + 1;
                 }
             }
-
 
             if (!clickedUI) {
 
@@ -696,7 +713,6 @@ int main() {
                 }
             }
 
-
             if (!clickedUI &&
                 imageLoaded &&
                 !showShapes &&
@@ -714,7 +730,6 @@ int main() {
             }
         }
 
-       
         if (drawing &&
             IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
 
@@ -743,7 +758,6 @@ int main() {
 
         ClearBackground(background);
 
-      
         DrawRectangle(
             0, 0,
             screenW, 75,
@@ -764,8 +778,6 @@ int main() {
             textColor
         );
 
-     
-
         Button load = {
             loadButton,
             "LOAD IMAGE",
@@ -779,8 +791,6 @@ int main() {
             WHITE,
             mouse
         );
-
-        // Theme button
 
         Button theme = {
             themeButton,
@@ -796,7 +806,6 @@ int main() {
             mouse
         );
 
-      
         DrawRectangleRec(leftPanel, panel);
 
         drawBoldText(
@@ -843,7 +852,6 @@ int main() {
             i = i + 1;
         }
 
-
         drawBoldText(
             "Drawing colour:",
             20, 430,
@@ -869,7 +877,6 @@ int main() {
             textColor
         );
 
-      
         if (showShapes) {
 
             DrawRectangle(
@@ -928,7 +935,6 @@ int main() {
             }
         }
 
-      
         DrawRectangleRec(rightPanel, panel);
 
         drawBoldText(
@@ -981,7 +987,6 @@ int main() {
             i = i + 1;
         }
 
-        
         DrawRectangleRec(
             canvasArea,
             canvasBackground
@@ -1010,18 +1015,7 @@ int main() {
                 WHITE
             );
         }
-        else {
 
-            drawText(
-                "Click LOAD IMAGE to load input.bmp",
-                (int)canvasArea.x + 60,
-                (int)canvasArea.y + 200,
-                20,
-                textColor
-            );
-        }
-
-    
         DrawRectangle(
             0,
             screenH - 55,
@@ -1030,38 +1024,25 @@ int main() {
             panel
         );
 
-        if (imageLoaded) {
+        drawBoldText(
+            "Canvas ready",
+            20,
+            screenH - 38,
+            17,
+            GREEN
+        );
 
-            drawBoldText(
-                "Image loaded",
-                20,
-                screenH - 38,
-                17,
-                GREEN
-            );
-
-            drawText(
-                TextFormat(
-                    "Width: %d   Height: %d",
-                    image.W,
-                    image.H
-                ),
-                200,
-                screenH - 38,
-                17,
-                textColor
-            );
-        }
-        else {
-
-            drawBoldText(
-                "No image loaded",
-                20,
-                screenH - 38,
-                17,
-                RED
-            );
-        }
+        drawText(
+            TextFormat(
+                "Width: %d   Height: %d",
+                image.W,
+                image.H
+            ),
+            200,
+            screenH - 38,
+            17,
+            textColor
+        );
 
         drawText(
             "ESC: Exit",
@@ -1074,7 +1055,6 @@ int main() {
         EndDrawing();
     }
 
- 
     if (textureReady) {
         UnloadTexture(canvasTexture);
     }
