@@ -309,8 +309,10 @@ void applyEffect(int id) {
 
         char message[100];
 
-        cout << "Enter text (letters only): ";
-        cin >> message;
+        cout << "Enter your text: ";
+
+        cin.ignore(1000, '\n');
+        cin.getline(message, 100);
 
         text(image, a, b, message);
     }
@@ -405,9 +407,16 @@ void drawOnCanvas(int x1, int y1, int x2, int y2) {
             (double)(dx * dx + dy * dy)
         );
 
+        int angle = (int)(
+            atan2((double)dy, (double)dx) * 180.0 / 3.141593
+            );
+
         arc(
-            image, x1, y1,
-            radius, 0, 180,
+            image,
+            x1, y1,
+            radius,
+            angle - 90,
+            angle + 90,
             drawR, drawG, drawB
         );
     }

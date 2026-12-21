@@ -8,14 +8,22 @@
 #include <cstdlib>
 using namespace std;
 
+
+// GREY
+
 void grey(Picture& image) {
 
     int y = 0;
+
     while (y < image.H) {
 
         int x = 0;
+
         while (x < image.W) {
-            int avg = (image.pic[y][x][0] + image.pic[y][x][1] + image.pic[y][x][2]) / 3;
+
+            int avg = (image.pic[y][x][0] +
+                image.pic[y][x][1] +
+                image.pic[y][x][2]) / 3;
 
             image.pic[y][x][0] = avg;
             image.pic[y][x][1] = avg;
@@ -23,24 +31,26 @@ void grey(Picture& image) {
 
             x = x + 1;
         }
+
         y = y + 1;
     }
 }
+
+
+// RED
 
 void red(Picture& image) {
 
     int y = 0;
+
     while (y < image.H) {
 
         int x = 0;
-        while (x < image.W) {
-            int redn = (image.pic[y][x][0] + image.pic[y][x][1] + image.pic[y][x][2]) / 3;
-            int greenn = 0;
-            int bluen = 0;
 
-            image.pic[y][x][0] = redn;
-            image.pic[y][x][1] = greenn;
-            image.pic[y][x][2] = bluen;
+        while (x < image.W) {
+
+            image.pic[y][x][1] = 0;
+            image.pic[y][x][2] = 0;
 
             x = x + 1;
         }
@@ -48,211 +58,218 @@ void red(Picture& image) {
         y = y + 1;
     }
 }
+
+
+// TINT
 
 void tint(Picture& image, int r, int g, int b) {
 
-    if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) {
-        return;
-    }
-
     int y = 0;
+
     while (y < image.H) {
 
         int x = 0;
+
         while (x < image.W) {
 
-            image.pic[y][x][0] = (image.pic[y][x][0] + r) / 2;
-            image.pic[y][x][1] = (image.pic[y][x][1] + g) / 2;
-            image.pic[y][x][2] = (image.pic[y][x][2] + b) / 2;
+            int nr = image.pic[y][x][0] + r;
+            int ng = image.pic[y][x][1] + g;
+            int nb = image.pic[y][x][2] + b;
+
+            if (nr > 255) nr = 255;
+            if (ng > 255) ng = 255;
+            if (nb > 255) nb = 255;
+
+            if (nr < 0) nr = 0;
+            if (ng < 0) ng = 0;
+            if (nb < 0) nb = 0;
+
+            image.pic[y][x][0] = nr;
+            image.pic[y][x][1] = ng;
+            image.pic[y][x][2] = nb;
 
             x = x + 1;
         }
+
         y = y + 1;
     }
 }
 
+
+// MIRROR
+
 void mirror(Picture& image, int direction) {
 
-    if (direction != 1 && direction != 2) {
-        return;
-    }
+    int y = 0;
 
     if (direction == 1) {
-        int y = 0;
+
         while (y < image.H) {
 
             int x = 0;
+
             while (x < image.W / 2) {
 
-                int c = 0;
-                while (c < 3) {
-                    int temp = image.pic[y][x][c];
-                    image.pic[y][x][c] = image.pic[y][image.W - 1 - x][c];
-                    image.pic[y][image.W - 1 - x][c] = temp;
+                int c = image.pic[y][x][0];
+                image.pic[y][x][0] = image.pic[y][image.W - 1 - x][0];
+                image.pic[y][image.W - 1 - x][0] = c;
 
-                    c = c + 1;
-                }
+                c = image.pic[y][x][1];
+                image.pic[y][x][1] = image.pic[y][image.W - 1 - x][1];
+                image.pic[y][image.W - 1 - x][1] = c;
+
+                c = image.pic[y][x][2];
+                image.pic[y][x][2] = image.pic[y][image.W - 1 - x][2];
+                image.pic[y][image.W - 1 - x][2] = c;
 
                 x = x + 1;
             }
+
             y = y + 1;
         }
     }
 
     else if (direction == 2) {
-        int y = 0;
+
         while (y < image.H / 2) {
 
             int x = 0;
+
             while (x < image.W) {
 
-                int c = 0;
-                while (c < 3) {
-                    int temp = image.pic[y][x][c];
-                    image.pic[y][x][c] = image.pic[image.H - 1 - y][x][c];
-                    image.pic[image.H - 1 - y][x][c] = temp;
+                int c = image.pic[y][x][0];
+                image.pic[y][x][0] = image.pic[image.H - 1 - y][x][0];
+                image.pic[image.H - 1 - y][x][0] = c;
 
-                    c = c + 1;
-                }
+                c = image.pic[y][x][1];
+                image.pic[y][x][1] = image.pic[image.H - 1 - y][x][1];
+                image.pic[image.H - 1 - y][x][1] = c;
+
+                c = image.pic[y][x][2];
+                image.pic[y][x][2] = image.pic[image.H - 1 - y][x][2];
+                image.pic[image.H - 1 - y][x][2] = c;
 
                 x = x + 1;
             }
+
             y = y + 1;
         }
     }
 }
 
+
+// BORDER
+
 void border(Picture& image, int thickness, int r, int g, int b) {
 
-    if (thickness <= 0 || thickness > image.H / 2 || thickness > image.W / 2) {
-        return;
-    }
-
-    if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) {
-        return;
-    }
+    if (thickness < 0) return;
 
     int y = 0;
+
     while (y < image.H) {
 
         int x = 0;
+
         while (x < image.W) {
 
-            if (y < thickness || y >= image.H - thickness || x < thickness || x >= image.W - thickness) {
+            if (x < thickness ||
+                x >= image.W - thickness ||
+                y < thickness ||
+                y >= image.H - thickness) {
+
                 image.pic[y][x][0] = r;
                 image.pic[y][x][1] = g;
                 image.pic[y][x][2] = b;
             }
+
             x = x + 1;
         }
+
         y = y + 1;
     }
 }
 
+
+// FRAME
+
 void frame(Picture& image, int design) {
 
-    if (design != 1 && design != 2) {
-        return;
-    }
+    int y = 0;
 
-    if (image.W <= 24 || image.H <= 24) {
-        return;
-    }
+    while (y < image.H) {
 
-    if (design == 1) {
-        int y = 0;
-        while (y < image.H) {
+        int x = 0;
 
-            int x = 0;
-            while (x < image.W) {
+        while (x < image.W) {
 
-                if (y < 8 || y >= image.H - 8 || x < 8 || x >= image.W - 8) {
+            if (x < 15 || x >= image.W - 15 ||
+                y < 15 || y >= image.H - 15) {
+
+                if (design == 1) {
+                    image.pic[y][x][0] = 30;
+                    image.pic[y][x][1] = 30;
+                    image.pic[y][x][2] = 30;
+                }
+
+                else {
+                    image.pic[y][x][0] = 230;
+                    image.pic[y][x][1] = 230;
+                    image.pic[y][x][2] = 230;
+                }
+            }
+
+            else if (x < 25 || x >= image.W - 25 ||
+                y < 25 || y >= image.H - 25) {
+
+                if (design == 1) {
+                    image.pic[y][x][0] = 220;
+                    image.pic[y][x][1] = 220;
+                    image.pic[y][x][2] = 220;
+                }
+
+                else {
                     image.pic[y][x][0] = 40;
                     image.pic[y][x][1] = 40;
                     image.pic[y][x][2] = 40;
                 }
-
-                else if (y < 12 || y >= image.H - 12 || x < 12 || x >= image.W - 12) {
-                    image.pic[y][x][0] = 230;
-                    image.pic[y][x][1] = 220;
-                    image.pic[y][x][2] = 200;
-                }
-                x = x + 1;
             }
-            y = y + 1;
+
+            x = x + 1;
         }
-    }
 
-    else if (design == 2) {
-        int y = 0;
-        while (y < image.H) {
-
-            int x = 0;
-            while (x < image.W) {
-
-                if (y < 8 || y >= image.H - 8 || x < 8 || x >= image.W - 8) {
-                    image.pic[y][x][0] = 75;
-                    image.pic[y][x][1] = 45;
-                    image.pic[y][x][2] = 25;
-                }
-
-                else if (y < 12 || y >= image.H - 12 || x < 12 || x >= image.W - 12) {
-                    image.pic[y][x][0] = 210;
-                    image.pic[y][x][1] = 170;
-                    image.pic[y][x][2] = 90;
-                }
-                x = x + 1;
-            }
-            y = y + 1;
-        }
+        y = y + 1;
     }
 }
 
+
+// STRETCH
+
 void stretch(Picture& image, int newW, int newH) {
 
-    if (newH <= 0 || newH > 1000 || newW <= 0 || newW > 1000) {
+    if (newW <= 0 || newH <= 0 ||
+        newW > 1000 || newH > 1000) {
         return;
     }
 
-    if (image.H <= 0 || image.H > 1000 || image.W <= 0 || image.W > 1000) {
-        return;
-    }
+    static unsigned char temp[1000][1000][3];
 
-    int size = image.W * image.H * 3;
-
-    unsigned char* temp = new unsigned char[size];
-
-    int i = 0;
     int y = 0;
-
-    while (y < image.H) {
-        int x = 0;
-        while (x < image.W) {
-            int c = 0;
-            while (c < 3) {
-                temp[i] = image.pic[y][x][c];
-                i = i + 1;
-                c = c + 1;
-            }
-            x = x + 1;
-        }
-        y = y + 1;
-    }
-
-    y = 0;
 
     while (y < newH) {
 
         int x = 0;
+
         while (x < newW) {
 
-            int oldY = y * image.H / newH;
             int oldX = x * image.W / newW;
+            int oldY = y * image.H / newH;
 
             int c = 0;
+
             while (c < 3) {
-                int index = (oldY * image.W + oldX) * 3 + c;
-                image.pic[y][x][c] = temp[index];
+
+                temp[y][x][c] = image.pic[oldY][oldX][c];
+
                 c = c + 1;
             }
 
@@ -265,198 +282,217 @@ void stretch(Picture& image, int newW, int newH) {
     image.W = newW;
     image.H = newH;
 
-    delete[] temp;
+    y = 0;
+
+    while (y < newH) {
+
+        int x = 0;
+
+        while (x < newW) {
+
+            int c = 0;
+
+            while (c < 3) {
+
+                image.pic[y][x][c] = temp[y][x][c];
+
+                c = c + 1;
+            }
+
+            x = x + 1;
+        }
+
+        y = y + 1;
+    }
 }
+
+
+// LOAD BMP
 
 bool load_bmp(Picture& image, const char filename[]) {
 
     ifstream inFile(filename, ios::binary);
+
     if (!inFile) {
         return false;
     }
 
     unsigned char header[54];
+
     inFile.read((char*)header, 54);
-    if (!inFile) {
-        cout << "Error: File could not open";
+
+    if (!inFile || header[0] != 'B' || header[1] != 'M') {
         return false;
     }
 
-    if (header[0] != 'B' || header[1] != 'M') {
-        cout << "Error: Header could not be read";
+    int offset = header[10] |
+        (header[11] << 8) |
+        (header[12] << 16) |
+        (header[13] << 24);
+
+    int width = header[18] |
+        (header[19] << 8) |
+        (header[20] << 16) |
+        (header[21] << 24);
+
+    int height = header[22] |
+        (header[23] << 8) |
+        (header[24] << 16) |
+        (header[25] << 24);
+
+    int bits = header[28] | (header[29] << 8);
+
+    int compression = header[30] |
+        (header[31] << 8) |
+        (header[32] << 16) |
+        (header[33] << 24);
+
+    if (width <= 0 || height == 0 ||
+        width > 1000 || abs(height) > 1000 ||
+        bits != 24 || compression != 0) {
         return false;
     }
 
-    int width = header[18] + (header[19] << 8) + (header[20] << 16) + (header[21] << 24);
-    int height = header[22] + (header[23] << 8) + (header[24] << 16) + (header[25] << 24);
+    bool bottomUp = true;
 
-    int bits = header[28] + (header[29] << 8);
-
-    if (width <= 0 || width > 1000 || height <= 0 || height > 1000 || bits != 24) {
-        return false;
-    }
-
-    int padding = (4 - (width * 3) % 4) % 4;
-
-    int y = height - 1;
-
-    while (y >= 0) {
-        int x = 0;
-
-        while (x < width) {
-            unsigned char bgr[3];
-
-            inFile.read((char*)bgr, 3);
-
-            if (!inFile) {
-                return false;
-            }
-
-            image.pic[y][x][0] = bgr[2];
-            image.pic[y][x][1] = bgr[1];
-            image.pic[y][x][2] = bgr[0];
-
-            x = x + 1;
-        }
-
-        inFile.ignore(padding);
-        if (!inFile) {
-            return false;
-        }
-        y = y - 1;
+    if (height < 0) {
+        bottomUp = false;
+        height = -height;
     }
 
     image.W = width;
     image.H = height;
 
+    int padding = (4 - (width * 3) % 4) % 4;
+
+    inFile.seekg(offset, ios::beg);
+
+    unsigned char row[3000];
+
+    int fileY = 0;
+
+    while (fileY < height) {
+
+        inFile.read((char*)row, width * 3 + padding);
+
+        if (!inFile) {
+            return false;
+        }
+
+        int y = fileY;
+
+        if (bottomUp) {
+            y = height - 1 - fileY;
+        }
+
+        int x = 0;
+
+        while (x < width) {
+
+            image.pic[y][x][0] = row[x * 3 + 2];
+            image.pic[y][x][1] = row[x * 3 + 1];
+            image.pic[y][x][2] = row[x * 3];
+
+            x = x + 1;
+        }
+
+        fileY = fileY + 1;
+    }
+
     return true;
 }
 
+
+// SCALE
+
 void scale(Picture& image, int newW) {
 
-    if (newW <= 0 || newW > 1000) {
+    if (newW <= 0 || newW > 1000 || image.W <= 0) {
         return;
     }
 
-    if (image.H <= 0 || image.H > 1000 || image.W <= 0 || image.W > 1000) {
-        return;
-    }
+    int newH = image.H * newW / image.W;
 
-    int newH = (image.H * newW) / image.W;
     if (newH <= 0 || newH > 1000) {
         return;
     }
 
-    int size = image.W * image.H * 3;
-
-    unsigned char* temp = new unsigned char[size];
-
-    int i = 0;
-    int y = 0;
-
-    while (y < image.H) {
-        int x = 0;
-        while (x < image.W) {
-            int c = 0;
-            while (c < 3) {
-                temp[i] = image.pic[y][x][c];
-                i = i + 1;
-                c = c + 1;
-            }
-            x = x + 1;
-        }
-        y = y + 1;
-    }
-
-    y = 0;
-
-    while (y < newH) {
-
-        int x = 0;
-        while (x < newW) {
-
-            int oldY = y * image.H / newH;
-            int oldX = x * image.W / newW;
-
-            int c = 0;
-            while (c < 3) {
-                int index = (oldY * image.W + oldX) * 3 + c;
-                image.pic[y][x][c] = temp[index];
-                c = c + 1;
-            }
-
-            x = x + 1;
-        }
-
-        y = y + 1;
-    }
-
-    image.W = newW;
-    image.H = newH;
-
-    delete[] temp;
+    stretch(image, newW, newH);
 }
+
+
+// CROP
 
 void crop(Picture& image, int x, int y, int newW, int newH) {
 
-    if (x < 0 || y < 0 || newW <= 0 || newH <= 0) {
+    if (newW <= 0 || newH <= 0) {
         return;
     }
 
-    if (image.W <= 0 || image.H <= 0) {
+    if (x < 0 || y < 0 ||
+        x + newW > image.W || y + newH > image.H) {
         return;
     }
 
-    if (x + newW > image.W || y + newH > image.H) {
-        return;
-    }
+    static unsigned char temp[1000][1000][3];
 
-    int size = newW * newH * 3;
-    unsigned char* temp = new unsigned char[size];
+    int j = 0;
 
-    int i = 0;
-    while (i < newH) {
+    while (j < newH) {
 
-        int j = 0;
-        while (j < newW) {
+        int i = 0;
+
+        while (i < newW) {
 
             int c = 0;
+
             while (c < 3) {
-                int index = (i * newW + j) * 3 + c;
-                temp[index] = image.pic[y + i][x + j][c];
+
+                temp[j][i][c] = image.pic[y + j][x + i][c];
+
                 c = c + 1;
             }
-            j = j + 1;
+
+            i = i + 1;
         }
-        i = i + 1;
-    }
 
-    i = 0;
-    while (i < newH) {
-
-        int j = 0;
-        while (j < newW) {
-
-            int c = 0;
-            while (c < 3) {
-                int index = (i * newW + j) * 3 + c;
-                image.pic[i][j][c] = temp[index];
-                c = c + 1;
-            }
-            j = j + 1;
-        }
-        i = i + 1;
+        j = j + 1;
     }
 
     image.W = newW;
     image.H = newH;
 
-    delete[] temp;
+    j = 0;
+
+    while (j < newH) {
+
+        int i = 0;
+
+        while (i < newW) {
+
+            int c = 0;
+
+            while (c < 3) {
+
+                image.pic[j][i][c] = temp[j][i][c];
+
+                c = c + 1;
+            }
+
+            i = i + 1;
+        }
+
+        j = j + 1;
+    }
 }
+
+
+// TEXT
 
 void text(Picture& image, int x, int y, char message[]) {
 
-    char letters[26][7][6] = {
+    const char* letters[26][7] = {
+
         {"01110","10001","10001","11111","10001","10001","10001"},
         {"11110","10001","10001","11110","10001","10001","11110"},
         {"01111","10000","10000","10000","10000","10000","01111"},
@@ -479,154 +515,272 @@ void text(Picture& image, int x, int y, char message[]) {
         {"11111","00100","00100","00100","00100","00100","00100"},
         {"10001","10001","10001","10001","10001","10001","01110"},
         {"10001","10001","10001","10001","10001","01010","00100"},
-        {"10001","10001","10001","10101","10101","11011","10001"},
+        {"10001","10001","10001","10101","10101","10101","01010"},
         {"10001","10001","01010","00100","01010","10001","10001"},
         {"10001","10001","01010","00100","00100","00100","00100"},
         {"11111","00001","00010","00100","01000","10000","11111"}
     };
 
-    int i = 0;
-    while (message[i] != '\0') {
-        char ch = message[i];
+    const char* numbers[10][7] = {
+
+        {"01110","10001","10011","10101","11001","10001","01110"},
+        {"00100","01100","00100","00100","00100","00100","01110"},
+        {"01110","10001","00001","00010","00100","01000","11111"},
+        {"11110","00001","00001","01110","00001","00001","11110"},
+        {"00010","00110","01010","10010","11111","00010","00010"},
+        {"11111","10000","10000","11110","00001","00001","11110"},
+        {"01110","10000","10000","11110","10001","10001","01110"},
+        {"11111","00001","00010","00100","01000","01000","01000"},
+        {"01110","10001","10001","01110","10001","10001","01110"},
+        {"01110","10001","10001","01111","00001","00001","01110"}
+    };
+
+    int pos = 0;
+
+    while (message[pos] != '\0') {
+
+        char ch = message[pos];
+
         if (ch >= 'a' && ch <= 'z') {
             ch = ch - 32;
         }
 
+        const char** glyph = nullptr;
+
         if (ch >= 'A' && ch <= 'Z') {
-            int index = ch - 'A';
+            glyph = letters[ch - 'A'];
+        }
+        else if (ch >= '0' && ch <= '9') {
+            glyph = numbers[ch - '0'];
+        }
 
-            int row = 0;
+        else {
 
-            while (row < 7) {
-                int col = 0;
+            static const char* blank[7] = {
+                "00000","00000","00000","00000",
+                "00000","00000","00000"
+            };
 
-                while (col < 5) {
-                    if (letters[index][row][col] == '1') {
-                        int px = x + i * 6 + col;
-                        int py = y + row;
+            static const char* symbols[32][7] = {
 
-                        if (px >= 0 && px < image.W && py >= 0 && py < image.H) {
-                            image.pic[py][px][0] = 0;
-                            image.pic[py][px][1] = 0;
-                            image.pic[py][px][2] = 0;
-                        }
-                    }
-                    col = col + 1;
-                }
-                row = row + 1;
+                {"00000","00000","00000","00000","00000","00100","00100"}, // !
+                {"01010","01010","01010","00000","00000","00000","00000"}, // "
+                {"01010","11111","01010","01010","11111","01010","00000"}, // #
+                {"00100","01111","10100","01110","00101","11110","00100"}, // $
+                {"11000","11001","00010","00100","01000","10011","00011"}, // %
+                {"01100","10010","10100","01000","10101","10010","01101"}, // &
+                {"00100","00100","01000","00000","00000","00000","00000"}, // '
+                {"00010","00100","01000","01000","01000","00100","00010"}, // (
+                {"01000","00100","00010","00010","00010","00100","01000"}, // )
+                {"00000","10101","01110","11111","01110","10101","00000"}, // *
+                {"00000","00100","00100","11111","00100","00100","00000"}, // +
+                {"00000","00000","00000","00000","00100","00100","01000"}, // ,
+                {"00000","00000","00000","11111","00000","00000","00000"}, // -
+                {"00000","00000","00000","00000","00000","00110","00110"}, // .
+                {"00001","00010","00100","01000","10000","00000","00000"}, // /
+                {"00000","00000","11111","00000","11111","00000","00000"}, // =
+                {"00100","01000","10000","01000","00100","00000","00100"}, // ?
+                {"01110","10001","10111","10101","10111","10000","01111"}, // @
+                {"00000","00000","00100","00000","00100","00000","00000"}, // :
+                {"00000","00100","00000","00000","00100","00100","01000"}, // ;
+                {"00010","00100","01000","10000","01000","00100","00010"}, // [
+                {"10000","01000","00100","00010","00100","01000","10000"}, // backslash
+                {"01000","00100","00010","00010","00010","00100","01000"}, // ]
+                {"00100","01010","10001","00000","00000","00000","00000"}, // ^
+                {"00000","00000","00000","00000","00000","00000","11111"}, // _
+                {"01000","00100","00100","00010","00000","00000","00000"}, // `
+                {"00000","01110","00001","01111","10001","10011","01101"}, // {
+                {"00100","00100","00100","00100","00100","00100","00100"}, // |
+                {"11000","00100","00100","11110","00100","00100","11000"}, // }
+                {"00000","00000","00000","01001","10110","00000","00000"}, // ~
+                {"00000","00000","00000","00000","00000","00000","00000"}, // unused
+                {"00000","00000","00000","00000","00000","00000","00000"}  // unused
+            };
+
+            int index = -1;
+
+            if (ch == '!') index = 0;
+            else if (ch == '"') index = 1;
+            else if (ch == '#') index = 2;
+            else if (ch == '$') index = 3;
+            else if (ch == '%') index = 4;
+            else if (ch == '&') index = 5;
+            else if (ch == '\'') index = 6;
+            else if (ch == '(') index = 7;
+            else if (ch == ')') index = 8;
+            else if (ch == '*') index = 9;
+            else if (ch == '+') index = 10;
+            else if (ch == ',') index = 11;
+            else if (ch == '-') index = 12;
+            else if (ch == '.') index = 13;
+            else if (ch == '/') index = 14;
+            else if (ch == '=') index = 15;
+            else if (ch == '?') index = 16;
+            else if (ch == '@') index = 17;
+            else if (ch == ':') index = 18;
+            else if (ch == ';') index = 19;
+            else if (ch == '[') index = 20;
+            else if (ch == '\\') index = 21;
+            else if (ch == ']') index = 22;
+            else if (ch == '^') index = 23;
+            else if (ch == '_') index = 24;
+            else if (ch == '`') index = 25;
+            else if (ch == '{') index = 26;
+            else if (ch == '|') index = 27;
+            else if (ch == '}') index = 28;
+            else if (ch == '~') index = 29;
+
+            if (ch == ' ') {
+                glyph = blank;
+            }
+            else if (index >= 0) {
+                glyph = symbols[index];
+            }
+            else {
+                glyph = blank;
             }
         }
-        i = i + 1;
+
+        int row = 0;
+
+        while (row < 7) {
+
+            int col = 0;
+
+            while (col < 5) {
+
+                if (glyph[row][col] == '1') {
+
+                    int px = x + pos * 6 + col;
+                    int py = y + row;
+
+                    if (px >= 0 && px < image.W &&
+                        py >= 0 && py < image.H) {
+
+                        image.pic[py][px][0] = 0;
+                        image.pic[py][px][1] = 0;
+                        image.pic[py][px][2] = 0;
+                    }
+                }
+
+                col = col + 1;
+            }
+
+            row = row + 1;
+        }
+
+        pos = pos + 1;
     }
 }
 
-void line(Picture& image, int x1, int y1, int x2, int y2, int r, int g, int b) {
 
-    int dx = x2 - x1;
-    int dy = y2 - y1;
+// LINE
 
-    int steps = abs(dx);
+void line(Picture& image, int x1, int y1, int x2, int y2,
+    int r, int g, int b) {
 
-    if (abs(dy) > steps) {
-        steps = abs(dy);
-    }
+    int dx = abs(x2 - x1);
+    int dy = -abs(y2 - y1);
 
-    if (steps == 0) {
-        if (x1 >= 0 && x1 < image.W && y1 >= 0 && y1 < image.H) {
+    int sx = 1;
+    int sy = 1;
+
+    if (x1 > x2) sx = -1;
+    if (y1 > y2) sy = -1;
+
+    int error = dx + dy;
+
+    while (true) {
+
+        if (x1 >= 0 && x1 < image.W &&
+            y1 >= 0 && y1 < image.H) {
+
             image.pic[y1][x1][0] = r;
             image.pic[y1][x1][1] = g;
             image.pic[y1][x1][2] = b;
         }
-        return;
-    }
 
-    int i = 0;
-
-    while (i <= steps) {
-        int x = x1 + dx * i / steps;
-        int y = y1 + dy * i / steps;
-
-        if (x >= 0 && x < image.W && y >= 0 && y < image.H) {
-            image.pic[y][x][0] = r;
-            image.pic[y][x][1] = g;
-            image.pic[y][x][2] = b;
+        if (x1 == x2 && y1 == y2) {
+            break;
         }
 
-        i = i + 1;
+        int e2 = 2 * error;
+
+        if (e2 >= dy) {
+            error = error + dy;
+            x1 = x1 + sx;
+        }
+
+        if (e2 <= dx) {
+            error = error + dx;
+            y1 = y1 + sy;
+        }
     }
 }
 
-void rectangle(Picture& image, int x1, int y1, int x2, int y2, int r, int g, int b) {
+
+// RECTANGLE
+
+void rectangle(Picture& image, int x1, int y1, int x2, int y2,
+    int r, int g, int b) {
 
     line(image, x1, y1, x2, y1, r, g, b);
-    line(image, x1, y2, x2, y2, r, g, b);
-    line(image, x1, y1, x1, y2, r, g, b);
     line(image, x2, y1, x2, y2, r, g, b);
+    line(image, x2, y2, x1, y2, r, g, b);
+    line(image, x1, y2, x1, y1, r, g, b);
 }
 
-void circle(Picture& image, int x, int y, int radius, int r, int g, int b) {
+
+// CIRCLE
+
+void circle(Picture& image, int x, int y, int radius,
+    int r, int g, int b) {
 
     if (radius <= 0) {
         return;
     }
 
-    int px = radius;
-    int py = 0;
-    int error = 1 - radius;
+    const double pi = 3.141593;
 
-    while (px >= py) {
+    double angle = 0;
+    double step = 1.0 / radius;
 
-        int pointsX[8] = {
-            x + px, x + py,
-            x - py, x - px,
-            x - px, x - py,
-            x + py, x + px
-        };
+    int oldX = x + radius;
+    int oldY = y;
 
-        int pointsY[8] = {
-            y + py, y + px,
-            y + px, y + py,
-            y - py, y - px,
-            y - px, y - py
-        };
+    while (angle <= 2 * pi) {
 
-        int i = 0;
+        int newX = x + radius * cos(angle);
+        int newY = y + radius * sin(angle);
 
-        while (i < 8) {
+        line(image, oldX, oldY, newX, newY, r, g, b);
 
-            if (pointsX[i] >= 0 &&
-                pointsX[i] < image.W &&
-                pointsY[i] >= 0 &&
-                pointsY[i] < image.H) {
+        oldX = newX;
+        oldY = newY;
 
-                image.pic[pointsY[i]][pointsX[i]][0] = r;
-                image.pic[pointsY[i]][pointsX[i]][1] = g;
-                image.pic[pointsY[i]][pointsX[i]][2] = b;
-            }
-
-            i = i + 1;
-        }
-
-        py = py + 1;
-
-        if (error < 0) {
-            error = error + 2 * py + 1;
-        }
-        else {
-            px = px - 1;
-            error = error + 2 * (py - px) + 1;
-        }
+        angle = angle + step;
     }
 }
 
-void triangle(Picture& image, int x1, int y1, int x2, int y2, int x3, int y3, int r, int g, int b) {
+
+// TRIANGLE
+
+void triangle(Picture& image,
+    int x1, int y1,
+    int x2, int y2,
+    int x3, int y3,
+    int r, int g, int b) {
 
     line(image, x1, y1, x2, y2, r, g, b);
     line(image, x2, y2, x3, y3, r, g, b);
     line(image, x3, y3, x1, y1, r, g, b);
 }
 
-void arc(Picture& image, int x, int y, int radius, int startAngle, int endAngle, int r, int g, int b) {
+
+// ARC
+
+void arc(Picture& image, int x, int y, int radius,
+    int startAngle, int endAngle, int r, int g, int b) {
 
     if (radius <= 0 || startAngle > endAngle) {
         return;
@@ -634,50 +788,84 @@ void arc(Picture& image, int x, int y, int radius, int startAngle, int endAngle,
 
     const double pi = 3.141593;
 
-    int angle = startAngle;
+    double angle = startAngle * pi / 180.0;
+    double end = endAngle * pi / 180.0;
+    double step = 1.0 / radius;
 
-    while (angle <= endAngle) {
-        double rad = angle * pi / 180.0;
+    int oldX = x + radius * cos(angle);
+    int oldY = y + radius * sin(angle);
 
-        int px = x + radius * cos(rad);
-        int py = y + radius * sin(rad);
+    while (angle <= end) {
 
-        if (px >= 0 && px < image.W && py >= 0 && py < image.H) {
-            image.pic[py][px][0] = r;
-            image.pic[py][px][1] = g;
-            image.pic[py][px][2] = b;
-        }
+        int newX = x + radius * cos(angle);
+        int newY = y + radius * sin(angle);
 
-        angle = angle + 1;
+        line(image, oldX, oldY, newX, newY, r, g, b);
+
+        oldX = newX;
+        oldY = newY;
+
+        angle = angle + step;
     }
 }
 
-void shape(Picture& image, int type, int x1, int y1, int x2, int y2, int r, int g, int b) {
+
+// SHAPE
+
+void shape(Picture& image, int type,
+    int x1, int y1, int x2, int y2,
+    int r, int g, int b) {
 
     if (type == 1) {
+
         rectangle(image, x1, y1, x2, y2, r, g, b);
     }
+
     else if (type == 2) {
+
         int dx = x2 - x1;
         int dy = y2 - y1;
-        int radius = (int)sqrt(dx * dx + dy * dy);
+
+        int radius = (int)sqrt(
+            (double)(dx * dx + dy * dy)
+        );
 
         circle(image, x1, y1, radius, r, g, b);
     }
+
     else if (type == 3) {
-        triangle(image, x1, y1, x2, y2, x1, y2, r, g, b);
+
+        int midX = (x1 + x2) / 2;
+
+        triangle(image, x1, y2, x2, y2,
+            midX, y1, r, g, b);
     }
+
     else if (type == 4) {
+
         line(image, x1, y1, x2, y2, r, g, b);
     }
+
     else if (type == 5) {
+
         int dx = x2 - x1;
         int dy = y2 - y1;
-        int radius = (int)sqrt(dx * dx + dy * dy);
 
-        arc(image, x1, y1, radius, 0, 180, r, g, b);
+        int radius = (int)sqrt(
+            (double)(dx * dx + dy * dy)
+        );
+
+        int angle = (int)(
+            atan2((double)dy, (double)dx) * 180.0 / 3.141593
+            );
+
+        arc(image, x1, y1, radius,
+            angle - 90, angle + 90, r, g, b);
     }
 }
+
+
+// READ NUMBER
 
 int read_number(const char prompt[]) {
 
