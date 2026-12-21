@@ -636,11 +636,11 @@ int main() {
             if (!clickedUI && showShapes) {
 
                 Rectangle shapeAreas[5] = {
-                    {205, 120, 145, 34},
-                    {205, 160, 145, 34},
-                    {205, 200, 145, 34},
-                    {205, 240, 145, 34},
-                    {205, 280, 145, 34}
+                    {205, 145, 145, 34},
+                    {205, 185, 145, 34},
+                    {205, 225, 145, 34},
+                    {205, 265, 145, 34},
+                    {205, 305, 145, 34}
                 };
 
                 int i = 0;
@@ -877,64 +877,6 @@ int main() {
             textColor
         );
 
-        if (showShapes) {
-
-            DrawRectangle(
-                195, 105,
-                165, 225,
-                panel
-            );
-
-            DrawRectangleLines(
-                195, 105,
-                165, 225,
-                GRAY
-            );
-
-            drawBoldText(
-                "CHOOSE SHAPE",
-                205, 110,
-                17,
-                textColor
-            );
-
-            const char* shapeNames[5] = {
-                "Rectangle",
-                "Circle",
-                "Triangle",
-                "Line",
-                "Arc"
-            };
-
-            i = 0;
-
-            while (i < 5) {
-
-                Rectangle area = {
-                    205,
-                    (float)(145 + i * 40),
-                    145,
-                    34
-                };
-
-                Button b = {
-                    area,
-                    shapeNames[i],
-                    i + 1
-                };
-
-                drawButton(
-                    b,
-                    tool == 6 && shapeType == i + 1,
-                    buttonColor,
-                    textColor,
-                    mouse
-                );
-
-                i = i + 1;
-            }
-        }
-
         DrawRectangleRec(rightPanel, panel);
 
         drawBoldText(
@@ -1014,6 +956,64 @@ int main() {
                 0,
                 WHITE
             );
+        }
+
+        if (showShapes) {
+
+            DrawRectangle(
+                195, 105,
+                165, 225,
+                panel
+            );
+
+            DrawRectangleLines(
+                195, 105,
+                165, 225,
+                GRAY
+            );
+
+            drawBoldText(
+                "CHOOSE SHAPE",
+                205, 110,
+                17,
+                textColor
+            );
+
+            const char* shapeNames[5] = {
+                "Rectangle",
+                "Circle",
+                "Triangle",
+                "Line",
+                "Arc"
+            };
+
+            i = 0;
+
+            while (i < 5) {
+
+                Rectangle area = {
+                    205,
+                    (float)(145 + i * 40),
+                    145,
+                    34
+                };
+
+                Button b = {
+                    area,
+                    shapeNames[i],
+                    i + 1
+                };
+
+                drawButton(
+                    b,
+                    tool == 6 && shapeType == i + 1,
+                    buttonColor,
+                    textColor,
+                    mouse
+                );
+
+                i = i + 1;
+            }
         }
 
         DrawRectangle(
