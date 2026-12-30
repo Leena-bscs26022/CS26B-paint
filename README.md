@@ -122,19 +122,58 @@ will lose these marks.
 ---
 
 ## My Project (fill this in)
+## How to use my program (controls)
 
-**How to use my program (controls):**
+- Press 1–6 to select a drawing tool:
+  1 – Line
+  2 – Rectangle
+  3 – Circle
+  4 – Triangle
+  5 – Arc
+  6 – Shape submenu
+- Click and drag on the canvas to draw shapes.
+- Click the Load Image button or press L to load a BMP image.
+- Use the following keyboard shortcuts for image effects:
+  G – Grayscale
+  R – Red effect
+  T – Tint
+  M – Mirror
+  B – Border
+  F – Frame
+  X – Stretch
+  S – Scale
+  C – Crop
+  Y – Add text
+  N – Read number
+- Use the theme button to switch between light and dark modes.
+- Press ESC to exit the program.
 
-- 
+## Features that work
 
-**Features that work:**
+- Loading and displaying 24-bit uncompressed BMP images.
+- Converting images to grayscale.
+- Applying a red colour effect.
+- Adjusting image colours using RGB tint values.
+- Flipping images horizontally and vertically.
+- Adding borders and frames.
+- Stretching and scaling images.
+- Cropping images.
+- Adding text using a pixel-based font.
+- Drawing lines, rectangles, circles, triangles and arcs.
+- Drawing different shapes using the shape function.
 
-- 
+## Extra features (bonus)
 
-**Extra features (bonus):**
+- Light and dark themes.
+- Resizable application window.
+- Blank white canvas when the program starts.
+- Separate panels for drawing tools and image effects.
+- Keyboard shortcuts for selecting tools and applying effects.
+- A button for loading BMP images.
+- Shape submenu for selecting different drawing shapes.
 
-- 
+## Known problems / things that do not work
 
-**Known problems / things that do not work:**
-
-- 
+- Only 24-bit uncompressed BMP images are supported.
+- Image dimensions are limited to 1000 × 1000 pixels.
+- The text function supports uppercase letters, lowercase letters, numbers and selected symbols, but not every possible character.	
