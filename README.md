@@ -164,13 +164,13 @@ will lose these marks.
 
 ## Extra features (bonus)
 
-- Light and dark themes.
-- Resizable application window.
-- Blank white canvas when the program starts.
-- Separate panels for drawing tools and image effects.
-- Keyboard shortcuts for selecting tools and applying effects.
-- A button for loading BMP images.
-- Shape submenu for selecting different drawing shapes.
+- Light and dark themes
+- Resizable application window
+- Blank white canvas when the program starts
+- Separate panels for drawing tools and image effects
+- Keyboard shortcuts for selecting tools and applying effects
+- A button for loading BMP images
+- Shape submenu for selecting different drawing shapes 
 
 ## Known problems / things that do not work
 
